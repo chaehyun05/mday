@@ -3,8 +3,8 @@ body.m { font-size: 16px; }
 body.m main { padding: 8px 6px 40px; }
 body.m .topbar { flex-wrap: nowrap; justify-content: flex-start; }
 body.m .topbar button { font-size: 16px; padding: 4px 11px; }
-body.m .spiral { width: 14px; flex-basis: 14px; }
-body.m .spiral::before { width: 11px; }
+
+
 body.m .paper { padding: 8px 8px 12px; }
 body.m .row-top { grid-template-columns: 1fr 42%; }
 body.m .body { grid-template-columns: 1fr; }

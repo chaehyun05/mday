@@ -1,0 +1,24 @@
+/* mDAY: 폰 전용 배치 — 할 일 위, 시간표 아래 (칸 크게) */
+body.m { font-size: 16px; }
+body.m main { padding: 8px 6px 40px; }
+body.m .topbar { flex-wrap: nowrap; justify-content: flex-start; }
+body.m .topbar button { font-size: 16px; padding: 4px 11px; }
+body.m .spiral { width: 14px; flex-basis: 14px; }
+body.m .spiral::before { width: 11px; }
+body.m .paper { padding: 8px 8px 12px; }
+body.m .row-top { grid-template-columns: 1fr 42%; }
+body.m .body { grid-template-columns: 1fr; }
+body.m .tasks { border-right: 0; }
+body.m .timetable { width: 100%; border-top: 1px solid var(--line); margin-top: 8px; }
+body.m .grow { height: 34px; }
+body.m .grow .h { width: 32px; flex-basis: 32px; line-height: 34px; font-size: 17px; }
+body.m .lab { line-height: 34px; font-size: 13px; left: 3px; }
+body.m .trow { min-height: 38px; }
+body.m .trow .sub, body.m .trow .task { font-size: 16px; }
+body.m .c-st, body.m .trow .st { width: 36px; }
+body.m .box { width: 20px; height: 20px; }
+body.m .win-back { align-items: flex-end; padding: 0; }
+body.m .win { width: 100%; max-height: 88vh; border-radius: 16px 16px 0 0; }
+body.m .win.small { width: 100%; }
+body.m .win-bar { cursor: default; }
+body.m .hint { font-size: 12px; }

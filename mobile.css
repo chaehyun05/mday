@@ -1,7 +1,7 @@
 /* mDAY: 폰 전용 배치 — 할 일 위, 시간표 아래 (칸 크게) */
 body.m { font-size: 16px; }
 body.m main { padding: 8px 6px 40px; }
-body.m .topbar { flex-wrap: nowrap; justify-content: flex-start; }
+
 body.m .topbar button { font-size: 16px; padding: 4px 11px; }
 
 

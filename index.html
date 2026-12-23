@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Gamja+Flower&family=Hi+Melody&family=Poor+Story&family=Jua&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=11">
-<link rel="stylesheet" href="mobile.css?v=11">
+<link rel="stylesheet" href="style.css?v=12">
+<link rel="stylesheet" href="mobile.css?v=12">
 </head>
 <body class="m">
 <nav class="topbar" id="topbar">
@@ -73,13 +73,14 @@
         </div>
       </div>
 
+      <div id="rowbar" class="rowbar" hidden><span><b>0</b>줄 선택됨</span><button id="rowbar-del" class="btn red">🗑 지우기 (⌫)</button><button id="rowbar-cancel" class="btn">취소</button></div>
       <div class="memo-wrap">
         <div class="lbl">MEMO</div>
         <textarea id="memo" class="memo" rows="5" placeholder="자유롭게 메모하기"></textarea>
       </div>
     </div>
   </div>
-  <p class="hint bottom-hint">□ 누르기: / 진행 중 → ✔ 완료 → &gt; 내일로 · □ 위아래로 드래그 = 여러 줄 지우기 · 빈 줄에서 ⌫ = 줄 삭제<br>시간표: 칸 톡 → 끝 칸 톡 = 추가 · 칠한 칸 톡 = 삭제<br>꾹 누르고 드래그 = 여러 줄 한 번에 · 날짜 톡 = 달력</p>
+  <p class="hint bottom-hint">□ 누르기: / 진행 중 → ✔ 완료 → &gt; 내일로 · □를 누른 채 위아래로 드래그 = 여러 줄 고르기 → 🗑 지우기 · 빈 칸에서 ⌫ = 그 줄 삭제<br>시간표: 칸 톡 → 끝 칸 톡 = 추가 · 칠한 칸 톡 = 삭제<br>꾹 누르고 드래그 = 여러 줄 한 번에 · 날짜 톡 = 달력</p>
   <p id="cloud-line" class="cloud-line"></p>
   <div class="bottom-bar"><button id="open-settings" class="settings-btn"><span class="ic">⚙️</span>설정</button></div>
 </main>
@@ -322,7 +323,7 @@
 <li>0인 날만 없게. 못 한 계획은 <b>&gt;</b> 로 내일 넘기기</li>
 </ul>
 </template>
-<script src="data.js?v=11"></script>
-<script src="app.js?v=11"></script>
+<script src="data.js?v=12"></script>
+<script src="app.js?v=12"></script>
 </body>
 </html>

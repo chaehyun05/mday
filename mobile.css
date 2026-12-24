@@ -9,7 +9,7 @@ body.m .paper { padding: 8px 8px 12px; }
 body.m .row-top { grid-template-columns: 1fr 42%; }
 body.m .body { grid-template-columns: 1fr; }
 body.m .tasks { border-right: 0; }
-body.m .timetable { width: 100%; border-top: 1px solid var(--line); margin-top: 8px; }
+body.m .timetable { width: 100%; border-left: 0; margin-top: 20px; }
 body.m .grow { height: 34px; }
 body.m .grow .h { width: 32px; flex-basis: 32px; line-height: 34px; font-size: 17px; }
 body.m .grid { --hw: 32px; }

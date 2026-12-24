@@ -380,14 +380,47 @@
       html += `<div class="grow"><span class="h">${h}</span>`;
       for (let c = 0; c < 6; c++) {
         const v = cells[r]?.[c];
-        const prev = c > 0 ? cells[r]?.[c - 1] : null;
-        html += `<span class="c" data-i="${r * 6 + c}" style="${v ? 'background:' + colorOf(v) : ''}">${v && v !== prev ? `<span class="lab">${esc(v)}</span>` : ''}</span>`;
+        html += `<span class="c" data-i="${r * 6 + c}" style="${v ? 'background:' + colorOf(v) : ''}"></span>`;
       }
       html += '</div>';
     });
-    $('grid').innerHTML = html;
+    $('grid').innerHTML = html + labelsHtml();
+    fitLabels();
     renderTotal();
   }
+  // 이어진 같은 일정은 이름을 한 번만, 칠한 부분에서 가장 넓은 네모의 한가운데에
+  function labelsHtml() {
+    const n = HOURS.length * 6;
+    let html = '';
+    for (let a = 0; a < n; a++) {
+      const v = cellVal(a);
+      if (!v) continue;
+      let b = a;
+      while (b + 1 < n && cellVal(b + 1) === v) b++;
+      const r1 = Math.floor(a / 6), r2 = Math.floor(b / 6);
+      let best = null;
+      for (let top = r1; top <= r2; top++) for (let bot = top; bot <= r2; bot++) {
+        const c1 = top === r1 ? a % 6 : 0, c2 = bot === r2 ? b % 6 : 5;
+        const area = (c2 - c1 + 1) * (bot - top + 1);
+        if (c2 >= c1 && (!best || area > best.area)) best = { top, bot, c1, c2, area };
+      }
+      html += `<div class="lab" style="--r:${best.top};--rs:${best.bot - best.top + 1};--c:${best.c1};--cs:${best.c2 - best.c1 + 1};--n:${HOURS.length}"><span style="background:${colorOf(v)}">${esc(v)}</span></div>`;
+      a = b;
+    }
+    return html;
+  }
+  // 칸보다 긴 이름은 글씨를 줄이고, 그래도 넘치면 잘리지 않는 쪽으로 삐져나오게
+  function fitLabels() {
+    $('grid').querySelectorAll('.lab').forEach((el) => {
+      const t = el.firstElementChild;
+      t.style.fontSize = ''; el.classList.remove('over', 'end');
+      let size = parseFloat(getComputedStyle(t).fontSize);
+      while (t.offsetWidth > el.clientWidth && size > 9) t.style.fontSize = --size + 'px';
+      if (t.offsetWidth > el.clientWidth) el.classList.add('over', ...(+el.style.getPropertyValue('--c') + +el.style.getPropertyValue('--cs') === 6 ? ['end'] : []));
+    });
+  }
+  window.addEventListener('resize', fitLabels);
+  document.fonts?.addEventListener?.('loadingdone', fitLabels);
   const cellVal = (i) => day()?.cells?.[Math.floor(i / 6)]?.[i % 6] || null;
   function setRange(a, b, val) {
     const dd = day(cur, true);
@@ -514,24 +547,32 @@
     });
   }
 
-  function fmt(cnt) { const m = cnt * 10, h = Math.floor(m / 60); return h ? `${h}H ${m % 60}M` : `${m}M`; }
-  function autoTotal() {
-    const by = {}; let n = 0;
-    for (const row of Object.values(day()?.cells || {})) for (const v of row) if (v) { n++; by[v] = (by[v] || 0) + 1; }
-    return { n, by };
-  }
+  // TOTAL TIME = 내가 실제로 공부한 양을 직접 적는 칸 (타임테이블과 상관없음)
   function renderTotal() {
-    const { n, by } = autoTotal();
-    const manual = day()?.total || '';
     const inp = $('total');
-    if (document.activeElement !== inp) inp.value = manual || (n ? fmt(n) : '0H 0M');
-    inp.classList.toggle('manual', !!manual);
-    $('total-reset').hidden = !manual;
-    $('breakdown').textContent = Object.entries(by).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${fmt(v).toLowerCase().replace(/ /g, '')}`).join(' · ');
+    if (document.activeElement !== inp) inp.value = day()?.total || '';
   }
-  $('total').addEventListener('input', (e) => { day(cur, true).total = e.target.value; touch(); e.target.classList.add('manual'); $('total-reset').hidden = false; });
-  $('total').addEventListener('blur', () => { const dd = day(); if (dd && !dd.total.trim()) { dd.total = ''; touch(); } renderTotal(); });
-  $('total-reset').addEventListener('click', () => { day(cur, true).total = ''; touch(); renderTotal(); });
+  $('total').addEventListener('input', (e) => { day(cur, true).total = e.target.value; touch(); });
+  $('total').addEventListener('blur', () => { const dd = day(); if (dd && dd.total && !dd.total.trim()) { dd.total = ''; touch(); } renderTotal(); });
+
+  // 할 일 / 타임테이블 전체 삭제 (지금 보고 있는 날만)
+  function askClear(what, onOk) {
+    const d = parse(cur);
+    openWin('clear', {
+      title: '🗑 전체 삭제', small: true,
+      html: `<p style="margin:0 0 10px"><b>${d.getMonth() + 1}/${d.getDate()} ${what}</b>을 전부 지울까?</p>
+        <div class="btns"><button class="btn red" id="clear-ok">전부 지우기</button><button class="btn" data-close>취소</button></div>`,
+      bind() { $('clear-ok').addEventListener('click', () => { onOk(day(cur, true)); touch(); closeWin(); renderAll(); toast('깨끗하게 비웠어'); }); },
+    });
+  }
+  $('clear-tasks').addEventListener('click', () => {
+    if (!day()?.tasks.length) return toast('지울 할 일이 없어');
+    clearPicked(); askClear('할 일', (dd) => { dd.tasks = []; });
+  });
+  $('clear-grid').addEventListener('click', () => {
+    if (!Object.keys(day()?.cells || {}).length) return toast('지울 일정이 없어');
+    pend = null; markPend(); askClear('타임테이블', (dd) => { dd.cells = {}; });
+  });
 
   // ───────── 입력들 ─────────
   $('memo').addEventListener('input', (e) => { day(cur, true).memo = e.target.value; touch(); });
@@ -657,9 +698,13 @@
   // ───────── 📊 기록 (habit-tracker 스타일) ─────────
   let statYM = null, statMode = (() => { try { return localStorage.getItem('myday-statmode') || 'pct'; } catch { return 'pct'; } })();
   function minutesOf(dd) {
-    if (!dd) return 0;
-    if (dd.total) { const h = /(\d+(?:\.\d+)?)\s*[Hh시]/.exec(dd.total), m = /(\d+)\s*[Mm분]/.exec(dd.total); const v = (h ? +h[1] * 60 : 0) + (m ? +m[1] : 0); if (v) return v; }
-    return Object.values(dd.cells || {}).flat().filter(Boolean).length * 10;
+    if (!dd) return 0;                      // 직접 적은 TOTAL TIME만 센다
+    if (dd.total) {
+      const c = /^\s*(\d+):(\d{1,2})\s*$/.exec(dd.total); if (c) return +c[1] * 60 + +c[2];
+      const p = /^\s*(\d+(?:\.\d+)?)\s*$/.exec(dd.total); if (p) return Math.round(+p[1] * 60);   // 숫자만 = 시간
+      const h = /(\d+(?:\.\d+)?)\s*[Hh시]/.exec(dd.total), m = /(\d+)\s*[Mm분]/.exec(dd.total); const v = (h ? +h[1] * 60 : 0) + (m ? +m[1] : 0); if (v) return v;
+    }
+    return 0;
   }
   function openStats() {
     const d = parse(cur); statYM = [d.getFullYear(), d.getMonth()];
@@ -765,8 +810,7 @@
       const s = ymd(dt), dd = state.days[s];
       const tasks = (dd?.tasks || []).filter((t) => t.s || t.t);
       const done = tasks.filter((t) => t.st === 'done').length;
-      const cnt = dd ? Object.values(dd.cells || {}).flat().filter(Boolean).length : 0;
-      const tot = dd?.total || (cnt ? fmt(cnt) : '');
+      const tot = dd?.total || '';
       const ev = evs.filter((x) => x.date === s).map((x) => `<span class="ev${x.est ? ' est' : ''}" title="${esc(x.name)}">${esc(x.name.replace(/\s*\(.*?\)\s*/g, ' ').trim())}</span>`).join('');
       const plan = (PLAN[s] || []).find((x) => x.s === '일정');
       const cls = ['d', dt.getMonth() !== m ? 'out' : '', s === today ? 'today' : '', s === cur ? 'cur' : '', dt.getDay() === 0 ? 'sun' : '', dt.getDay() === 6 ? 'sat' : ''].join(' ');
